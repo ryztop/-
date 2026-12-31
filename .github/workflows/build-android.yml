@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -6,15 +7,22 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
+    name: Build Android
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Download project
         uses: actions/checkout@v4
+
+      - name: Create Unity version file
+        run: |
+          mkdir -p ProjectSettings
+          echo "m_EditorVersion: 2022.3.62f1" > ProjectSettings/ProjectVersion.txt
+          echo "m_EditorVersionWithRevision: 2022.3.62f1" >> ProjectSettings/ProjectVersion.txt
 
       - name: Build APK
         uses: game-ci/unity-builder@v4
@@ -22,10 +30,12 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         with:
           targetPlatform: Android
-          buildMethod: DroneFront.Editor.DroneFrontSceneCreator.CreateForBuild
+          buildName: DroneFront-Android
+          buildsPath: Builds
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: DroneFront-APK
-          path: Builds/Android/DroneFront-Android.apk
+          name: DroneFront-Android
+          path: Builds/Android/*.apk
+          if-no-files-found: error
