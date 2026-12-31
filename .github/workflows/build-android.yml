@@ -1,0 +1,31 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          targetPlatform: Android
+          buildMethod: DroneFront.Editor.DroneFrontSceneCreator.CreateForBuild
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DroneFront-APK
+          path: Builds/Android/DroneFront-Android.apk
